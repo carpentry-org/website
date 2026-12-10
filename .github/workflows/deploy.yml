@@ -38,6 +38,15 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # deploy.sh runs one rsync per route. The server's firewall refuses a
+          # sixth new ssh connection from one address within 30 seconds, so all
+          # of them share a single connection.
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            ControlMaster auto
+            ControlPath ~/.ssh/cm-%C
+            ControlPersist 60
+          EOF
         env:
           DEPLOY_KEY: ${{ secrets.CARPENTRY_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.CARPENTRY_KNOWN_HOSTS }}
